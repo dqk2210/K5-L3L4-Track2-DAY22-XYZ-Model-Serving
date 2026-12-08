@@ -1,6 +1,6 @@
 {
- "max_mean_kld": null,
- "min_same_top_pct": null,
- "max_vi_drop_pts": null,
- "why": ""
+  "max_mean_kld": 0.1,
+  "min_same_top_pct": 85,
+  "max_vi_drop_pts": 5,
+  "why": "Giữ phân phối đầu ra sát bản gốc (mean KLD <= 0.10, trùng token đầu >= 85%) và không để độ chính xác tiếng Việt trên 30 task LogiX tụt quá 5 điểm %."
 }
