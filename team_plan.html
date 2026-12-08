@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAB 22 · Bảng chia việc tuần tự (CP1–CP6)</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --ink: #172033;
+      --muted: #5a667d;
+      --line: #dce3ee;
+      --a: #1d4ed8;
+      --a-bg: #eff6ff;
+      --b: #047857;
+      --b-bg: #ecfdf5;
+      --c: #7c3aed;
+      --c-bg: #f5f3ff;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --ok: #15803d;
+      --code-bg: #0f172a;
+      --code-ink: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .progress-box {
+      min-width: 240px;
+      flex: 0 0 auto;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--a), var(--b), var(--c));
+      transition: width 0.2s ease;
+    }
+
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .rule {
+      background: var(--warn-bg);
+      border: 1px solid #fde68a;
+      color: #78350f;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+    }
+
+    .rule b { color: #92400e; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab:hover { border-color: #94a3b8; }
+    .tab.active[data-filter="all"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .tab.active[data-filter="A"] { background: var(--a); color: #fff; border-color: var(--a); }
+    .tab.active[data-filter="B"] { background: var(--b); color: #fff; border-color: var(--b); }
+    .tab.active[data-filter="C"] { background: var(--c); color: #fff; border-color: var(--c); }
+
+    .team-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .member-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+    }
+
+    .member-chip span {
+      font-weight: 700;
+    }
+
+    .member-chip input {
+      border: none;
+      outline: none;
+      width: 110px;
+      font-size: 0.85rem;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .reset-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover { color: var(--ink); border-color: #94a3b8; }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .timeline { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .tl-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .tl-item[data-owner="A"] { border-top-color: var(--a); }
+    .tl-item[data-owner="B"] { border-top-color: var(--b); }
+    .tl-item[data-owner="C"] { border-top-color: var(--c); }
+    .tl-item .tl-cp { font-weight: 700; display: flex; justify-content: space-between; }
+    .tl-item .tl-time { color: var(--muted); font-size: 0.78rem; margin: 2px 0 4px; }
+    .tl-item .tl-title { font-weight: 600; }
+
+    .grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .cp-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 6px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .cp-card[data-owner="A"] { border-left-color: var(--a); }
+    .cp-card[data-owner="B"] { border-left-color: var(--b); }
+    .cp-card[data-owner="C"] { border-left-color: var(--c); }
+
+    .cp-card.hidden { display: none; }
+
+    .cp-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+
+    .cp-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-A { background: var(--a-bg); color: var(--a); }
+    .badge-B { background: var(--b-bg); color: var(--b); }
+    .badge-C { background: var(--c-bg); color: var(--c); }
+
+    .cp-title {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .cp-meta {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .cp-status {
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .cp-status.done {
+      background: #dcfce7;
+      color: var(--ok);
+    }
+
+    .cols {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+
+    .sec-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #edf2f7;
+      font-size: 0.92rem;
+    }
+
+    .checklist input[type="checkbox"] {
+      margin-top: 4px;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .checklist li.checked label {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .checklist label { cursor: pointer; flex: 1; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85em;
+      background: #eef2f7;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .cmd-box {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.81rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: #334155; }
+
+    .handoff {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      font-size: 0.88rem;
+    }
+
+    .handoff b { color: var(--ink); }
+
+    .deliverable-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="top-row">
+        <div>
+          <h1>LAB 22 · Model Serving — Kế hoạch chia việc tuần tự (CP1 → CP6)</h1>
+          <p class="subtitle">Luồng bàn giao một chiều cho nhóm 3 người: <b>Người A (CP1–CP2)</b> → <b>Người B (CP3–CP4)</b> → <b>Người C (CP5–CP6)</b> · Khung giờ: 11:00–13:00.</p>
+        </div>
+        <div class="progress-box">
+          <div class="progress-head">
+            <span>Tiến độ toàn nhóm</span>
+            <span id="overallText">0 / 0 việc</span>
+          </div>
+          <div class="bar"><div class="bar-fill" id="overallBar"></div></div>
+        </div>
+      </div>
+
+      <div class="rules">
+        <div class="rule"><b>1 máy chính duy nhất:</b> Toàn bộ 4 script đo (<code>1_kv.py</code> → <code>4_sweep.py</code>) phải chạy trên cùng 1 laptop (≥ 16 GB RAM nếu chạy Qwen3-8B), cắm sạc, tắt app nền.</div>
+        <div class="rule"><b>Ghi trước khi đo:</b> Dự đoán Task 2 ghi trước khi chạy <code>2_prompt_order.py</code>; ngưỡng <code>submission/gate.json</code> sửa trước khi chạy <code>3_quant.py</code>; SLO chốt trước khi chạy <code>4_sweep.py</code>.</div>
+        <div class="rule"><b>Không commit file nặng:</b> Tuyệt đối không push <code>models/</code>, <code>*.gguf</code>, <code>*.kld</code>, <code>results/logs/</code> (đã có trong <code>.gitignore</code>).</div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="tabs" id="filterTabs">
+        <button class="tab active" data-filter="all" type="button">Tất cả (CP1–CP6)</button>
+        <button class="tab" data-filter="A" type="button">Người A · CP1–CP2</button>
+        <button class="tab" data-filter="B" type="button">Người B · CP3–CP4</button>
+        <button class="tab" data-filter="C" type="button">Người C · CP5–CP6</button>
+      </div>
+
+      <div class="team-inputs">
+        <div class="member-chip"><span style="color:var(--a)">A:</span><input id="nameA" placeholder="Tên người A" /></div>
+        <div class="member-chip"><span style="color:var(--b)">B:</span><input id="nameB" placeholder="Tên người B" /></div>
+        <div class="member-chip"><span style="color:var(--c)">C:</span><input id="nameC" placeholder="Tên người C" /></div>
+        <button class="reset-btn" id="resetChecks" type="button">Xóa tick</button>
+      </div>
+    </div>
+
+    <div class="timeline" id="timeline">
+      <div class="tl-item" data-owner="A" data-target="cp1"><div class="tl-cp"><span>CP1</span><span class="owner-label" data-owner="A">Người A</span></div><div class="tl-time">11:00–11:20 (+ setup)</div><div class="tl-title">Setup + Task 1 (KV)</div></div>
+      <div class="tl-item" data-owner="A" data-target="cp2"><div class="tl-cp"><span>CP2</span><span class="owner-label" data-owner="A">Người A</span></div><div class="tl-time">11:20–11:45</div><div class="tl-title">Task 2 + Chốt Gate</div></div>
+      <div class="tl-item" data-owner="B" data-target="cp3"><div class="tl-cp"><span>CP3</span><span class="owner-label" data-owner="B">Người B</span></div><div class="tl-time">11:45–12:10</div><div class="tl-title">Đo Task 3 (Quant)</div></div>
+      <div class="tl-item" data-owner="B" data-target="cp4"><div class="tl-cp"><span>CP4</span><span class="owner-label" data-owner="B">Người B</span></div><div class="tl-time">12:10–12:20</div><div class="tl-title">Mục 3 + Chốt SLO</div></div>
+      <div class="tl-item" data-owner="C" data-target="cp5"><div class="tl-cp"><span>CP5</span><span class="owner-label" data-owner="C">Người C</span></div><div class="tl-time">12:20–12:45</div><div class="tl-title">Task 4 (Sweep & Knee)</div></div>
+      <div class="tl-item" data-owner="C" data-target="cp6"><div class="tl-cp"><span>CP6</span><span class="owner-label" data-owner="C">Người C</span></div><div class="tl-time">12:45–13:00</div><div class="tl-title">Verify & Nộp bài</div></div>
+    </div>
+
+    <div class="grid" id="cpGrid">
+      <!-- CP1 -->
+      <article class="cp-card" id="cp1" data-owner="A">
+        <div class="cp-head">
+          <div class="cp-title-wrap">
+            <span class="badge badge-A">CP1 · <span class="owner-label" data-owner="A">Người A</span></span>
+            <h2 class="cp-title">Chuẩn bị môi trường &amp; Task 1: KV Calculator</h2>
+          </div>
+          <div class="cp-meta">
+            <span>⏱ Tối hôm trước + 11:00–11:20 (20′)</span>
+            <span class="cp-status" id="status-cp1">0/5</span>
+          </div>
+        </div>
+        <div class="cols">
+          <div>
+            <p class="sec-label">Danh sách công việc</p>
+            <ul class="checklist">
+              <li><input type="checkbox" id="c1_1" /><label for="c1_1">Fork/tạo repo nhóm trên GitHub, mời Người B và Người C làm Collaborator.</label></li>
+              <li><input type="checkbox" id="c1_2" /><label for="c1_2">Trên máy chính: cài <code>llama.cpp</code> (Windows set <code>LLAMA_BIN_DIR</code>), tải model bằng <code>tools/get_models.py</code> và chép file <code>base.kld</code> từ GV vào <code>models/</code>.</label></li>
+              <li><input type="checkbox" id="c1_3" /><label for="c1_3">Chạy <code>pytest</code> (40 test pass) và chạy <code>steps/1_kv.py</code> với <code>--cache-types f16 q8_0</code>; kiểm tra ≥ 3 config và <code>diff_pct ≤ 2%</code>.</label></li>
+              <li><input type="checkbox" id="c1_4" /><label for="c1_4">Điền thông tin đầu trang (Nhóm, Máy, Engine + phiên bản, Model, Ngày đo) và viết <b>Mục 1 · KV calculator</b> trong <code>submission/REPORT.md</code>.</label></li>
+              <li><input type="checkbox" id="c1_5" /><label for="c1_5">Ghi sẵn <b>dự đoán trước khi đo</b> cho Task 2 vào đầu Mục 2 của <code>REPORT.md</code>.</label></li>
+            </ul>
+          </div>
+          <div>
+            <p class="sec-label">Lệnh chạy nhanh (CP1)</p>
+            <div class="cmd-box"><button class="copy-btn" type="button">Copy</button>python tools/get_models.py --tier 16gb
+python -m pytest -q tests
+python steps/1_kv.py --model models/Qwen3-8B-Q4_K_M.gguf --config data/configs/Qwen3-8B.json --cache-types f16 q8_0</div>
+            <div class="handoff">
+              <b>Đầu ra CP1:</b>
+              <ul class="deliverable-list">
+                <li><code>results/kv.json</code> (≥ 3 config, lệch server ≤ 2%)</li>
+                <li><code>submission/REPORT.md</code> (Header + Mục 1 + dự đoán Task 2)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CP2 -->
+      <article class="cp-card" id="cp2" data-owner="A">
+        <div class="cp-head">
+          <div class="cp-title-wrap">
+            <span class="badge badge-A">CP2 · <span class="owner-label" data-owner="A">Người A</span></span>
+            <h2 class="cp-title">Task 2: Thứ tự prompt &amp; Chốt ngưỡng Gate</h2>
+          </div>
+          <div class="cp-meta">
+            <span>⏱ 11:20–11:45 (25′)</span>
+            <span class="cp-status" id="status-cp2">0/4</span>
+          </div>
+        </div>
+        <div class="cols">
+          <div>
+            <p class="sec-label">Danh sách công việc</p>
+            <ul class="checklist">
+              <li><input type="checkbox" id="c2_1" /><label for="c2_1">Chạy <code>steps/2_prompt_order.py</code> cho 3 biến thể <code>A:0</code>, <code>B:0</code>, <code>B:256</code> (20 lượt; nếu máy chậm quá 25′ thì chạy <code>--turns 10</code> và ghi rõ).</label></li>
+              <li><input type="checkbox" id="c2_2" /><label for="c2_2">Đọc <code>ttft_median_s</code>, <code>cache_n</code>, <code>prompt_n</code> trong <code>results/prompt_order.json</code> và viết hoàn chỉnh <b>Mục 2 · Thứ tự prompt</b> trong <code>REPORT.md</code> (đối chiếu với dự đoán).</label></li>
+              <li><input type="checkbox" id="c2_3" /><label for="c2_3"><b>Bắt buộc:</b> Điền 3 ngưỡng (<code>max_mean_kld</code>, <code>min_same_top_pct</code>, <code>max_vi_drop_pts</code>) + 1 câu <code>why</code> vào <code>submission/gate.json</code> ngay trước khi bàn giao.</label></li>
+              <li><input type="checkbox" id="c2_4" /><label for="c2_4">Commit &amp; push toàn bộ CP1–CP2 để bàn giao cho <b>Người B</b>.</label></li>
+            </ul>
+          </div>
+          <div>
+            <p class="sec-label">Lệnh chạy nhanh (CP2)</p>
+            <div class="cmd-box"><button class="copy-btn" type="button">Copy</button>python steps/2_prompt_order.py --model models/Qwen3-8B-Q4_K_M.gguf
+git add results/kv.json results/prompt_order.json results/prompt_order.svg submission/gate.json submission/REPORT.md
+git commit -m "CP1-CP2: KV, prompt order, and gate thresholds"
+git push</div>
+            <div class="handoff">
+              <b>Bàn giao cho Người B:</b> <code>results/prompt_order.json</code>, <code>results/prompt_order.svg</code>, <code>submission/gate.json</code> (đã có timestamp sửa trước Task 3).
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CP3 -->
+      <article class="cp-card" id="cp3" data-owner="B">
+        <div class="cp-head">
+          <div class="cp-title-wrap">
+            <span class="badge badge-B">CP3 · <span class="owner-label" data-owner="B">Người B</span></span>
+            <h2 class="cp-title">Task 3 (Phần đo): Quant Ladder, KLD &amp; 30 Task Tiếng Việt</h2>
+          </div>
+          <div class="cp-meta">
+            <span>⏱ 11:45–12:10 (25′)</span>
+            <span class="cp-status" id="status-cp3">0/3</span>
+          </div>
+        </div>
+        <div class="cols">
+          <div>
+            <p class="sec-label">Danh sách công việc</p>
+            <ul class="checklist">
+              <li><input type="checkbox" id="c3_1" /><label for="c3_1"><code>git pull</code> nhận CP1–CP2, kiểm tra <code>submission/gate.json</code> đã có đủ 3 ngưỡng và câu <code>why</code>.</label></li>
+              <li><input type="checkbox" id="c3_2" /><label for="c3_2">Chạy <code>steps/3_quant.py</code> với ≥ 2 bản quant (<code>Q4_K_M</code> và <code>Q8_0</code>) kèm file <code>--kld-base</code> (đảm bảo <code>repeats ≥ 3</code>).</label></li>
+              <li><input type="checkbox" id="c3_3" /><label for="c3_3">Kiểm tra đầu ra <code>results/quant.json</code> và <code>results/quant.svg</code> có đủ tốc độ, KLD (cửa 1), điểm VN/30 (cửa 3) và trạng thái <code>gate.pass</code>.</label></li>
+            </ul>
+          </div>
+          <div>
+            <p class="sec-label">Lệnh chạy nhanh (CP3)</p>
+            <div class="cmd-box"><button class="copy-btn" type="button">Copy</button>git pull
+python steps/3_quant.py --models models/Qwen3-8B-Q4_K_M.gguf models/Qwen3-8B-Q8_0.gguf --kld-base models/Qwen3-8B-base.kld</div>
+            <div class="handoff">
+              <b>Lưu ý:</b> Nếu dùng model nhỏ hơn (tier 8GB / smoke), thay tên file GGUF tương ứng. Với tier smoke có thể dùng <code>--base-model</code> thay cho <code>--kld-base</code>.
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CP4 -->
+      <article class="cp-card" id="cp4" data-owner="B">
+        <div class="cp-head">
+          <div class="cp-title-wrap">
+            <span class="badge badge-B">CP4 · <span class="owner-label" data-owner="B">Người B</span></span>
+            <h2 class="cp-title">Task 3 (Phân tích): Viết Mục 3 &amp; Chốt SLO cho Task 4</h2>
+          </div>
+          <div class="cp-meta">
+            <span>⏱ 12:10–12:20 (10′)</span>
+            <span class="cp-status" id="status-cp4">0/3</span>
+          </div>
+        </div>
+        <div class="cols">
+          <div>
+            <p class="sec-label">Danh sách công việc</p>
+            <ul class="checklist">
+              <li><input type="checkbox" id="c4_1" /><label for="c4_1">Điền <b>Mục 3 · Quant ladder và gate</b> trong <code>submission/REPORT.md</code>: bảng GiB, <code>tg128 ± std</code>, <code>pp512</code>, mean KLD, top-1 %, VN/30, qua/trượt gate.</label></li>
+              <li><input type="checkbox" id="c4_2" /><label for="c4_2">Giải thích rõ: quant tăng tốc pha <b>decode</b>, không tăng tốc pha <b>prefill</b> dựa trên số đo thực tế.</label></li>
+              <li><input type="checkbox" id="c4_3" /><label for="c4_3">Điền trước <b>SLO</b> (mặc định <code>TTFT p95 ≤ 2 s</code>, <code>ITL ≤ 100 ms</code>) vào bảng Khuyến nghị, rồi commit &amp; push bàn giao cho <b>Người C</b>.</label></li>
+            </ul>
+          </div>
+          <div>
+            <p class="sec-label">Lệnh bàn giao (CP4)</p>
+            <div class="cmd-box"><button class="copy-btn" type="button">Copy</button>git add results/quant.json results/quant.svg submission/REPORT.md
+git commit -m "CP3-CP4: quant ladder, gate evaluation, and SLO"
+git push</div>
+            <div class="handoff">
+              <b>Bàn giao cho Người C:</b> <code>results/quant.json</code>, <code>results/quant.svg</code>, Mục 3 + SLO trong <code>submission/REPORT.md</code>.
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CP5 -->
+      <article class="cp-card" id="cp5" data-owner="C">
+        <div class="cp-head">
+          <div class="cp-title-wrap">
+            <span class="badge badge-C">CP5 · <span class="owner-label" data-owner="C">Người C</span></span>
+            <h2 class="cp-title">Task 4: Open-loop Sweep &amp; Tìm Knee</h2>
+          </div>
+          <div class="cp-meta">
+            <span>⏱ 12:20–12:45 (25′)</span>
+            <span class="cp-status" id="status-cp5">0/3</span>
+          </div>
+        </div>
+        <div class="cols">
+          <div>
+            <p class="sec-label">Danh sách công việc</p>
+            <ul class="checklist">
+              <li><input type="checkbox" id="c5_1" /><label for="c5_1"><code>git pull</code> nhận CP3–CP4, xem bản quant nào qua gate để chọn model chạy sweep (hoặc ghi rõ nếu chọn bản mặc định).</label></li>
+              <li><input type="checkbox" id="c5_2" /><label for="c5_2">Chạy <code>steps/4_sweep.py</code> với <code>-np 1 2 4</code> (≥ 2 mức <code>-np</code>, mỗi đường ≥ 4 mức rate, tải open-loop Poisson).</label></li>
+              <li><input type="checkbox" id="c5_3" /><label for="c5_3">Đọc điểm <b>knee</b> ổn định (hàng chờ không dài ra, dưới SLO) của từng <code>-np</code>, phân tích độ đánh đổi <b>ITL</b> khi tăng slot và viết <b>Mục 4 · Knee</b> trong <code>REPORT.md</code>.</label></li>
+            </ul>
+          </div>
+          <div>
+            <p class="sec-label">Lệnh chạy nhanh (CP5)</p>
+            <div class="cmd-box"><button class="copy-btn" type="button">Copy</button>git pull
+python steps/4_sweep.py --model models/Qwen3-8B-Q4_K_M.gguf --np 1 2 4</div>
+            <div class="handoff">
+              <b>Đầu ra CP5:</b> <code>results/sweep.json</code>, <code>results/sweep.svg</code>, Mục 4 hoàn chỉnh trong <code>submission/REPORT.md</code>.
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CP6 -->
+      <article class="cp-card" id="cp6" data-owner="C">
+        <div class="cp-head">
+          <div class="cp-title-wrap">
+            <span class="badge badge-C">CP6 · <span class="owner-label" data-owner="C">Người C</span></span>
+            <h2 class="cp-title">Hoàn thiện Báo cáo, Verify &amp; Nộp bài</h2>
+          </div>
+          <div class="cp-meta">
+            <span>⏱ 12:45–13:00 (15′)</span>
+            <span class="cp-status" id="status-cp6">0/4</span>
+          </div>
+        </div>
+        <div class="cols">
+          <div>
+            <p class="sec-label">Danh sách công việc</p>
+            <ul class="checklist">
+              <li><input type="checkbox" id="c6_1" /><label for="c6_1">Viết <b>Mục Khuyến nghị</b> (bảng tóm tắt + 2–3 câu chốt engine, quant, <code>-np</code>, knee; bắt buộc tôn trọng kết quả gate — nếu trượt phải ghi rõ).</label></li>
+              <li><input type="checkbox" id="c6_2" /><label for="c6_2">Viết <b>Mục Giới hạn</b> nói thật các yếu tố có thể làm số sai (nhiệt độ, app nền, số mẫu, cỡ model, chưa đo cửa 2…).</label></li>
+              <li><input type="checkbox" id="c6_3" /><label for="c6_3">Xóa hết ô <code>[điền …]</code>, chạy <code>python verify.py</code> và sửa đến khi đạt <b>0 FAIL</b>.</label></li>
+              <li><input type="checkbox" id="c6_4" /><label for="c6_4">Kiểm tra <code>git status</code> (không có file nặng), commit &amp; push bản cuối và nộp bài trước 13:00.</label></li>
+            </ul>
+          </div>
+          <div>
+            <p class="sec-label">Lệnh kiểm tra &amp; nộp (CP6)</p>
+            <div class="cmd-box"><button class="copy-btn" type="button">Copy</button>python verify.py
+git status --short
+git add results/sweep.json results/sweep.svg submission/REPORT.md
+git commit -m "CP5-CP6: sweep knee, final report, verified"
+git push</div>
+            <div class="handoff">
+              <b>Checklist nộp:</b> 4 JSON + 3 SVG trong <code>results/</code>, <code>submission/gate.json</code>, <code>submission/REPORT.md</code>, và <code>verify.py</code> báo <b>0 FAIL</b>.
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <footer>
+      LAB 22 · Model Serving · Trạng thái tick và tên thành viên được lưu tự động trên trình duyệt (localStorage).
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "lab22_team_plan_v1";
+      const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"checks":{},"names":{"A":"","B":"","C":""}}');
+
+      const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+      // Member names
+      ["A", "B", "C"].forEach((k) => {
+        const input = document.getElementById("name" + k);
+        input.value = state.names[k] || "";
+        const syncLabels = () => {
+          const val = input.value.trim();
+          document.querySelectorAll(`.owner-label[data-owner="${k}"]`).forEach((el) => {
+            el.textContent = val ? `${val} (${k})` : `Người ${k}`;
+          });
+        };
+        syncLabels();
+        input.addEventListener("input", () => {
+          state.names[k] = input.value;
+          save();
+          syncLabels();
+        });
+      });
+
+      // Checkboxes & progress
+      const checkboxes = Array.from(document.querySelectorAll('.checklist input[type="checkbox"]'));
+      const updateProgress = () => {
+        let done = 0;
+        checkboxes.forEach((cb) => {
+          const li = cb.closest("li");
+          if (cb.checked) {
+            done++;
+            li.classList.add("checked");
+          } else {
+            li.classList.remove("checked");
+          }
+        });
+        const total = checkboxes.length;
+        document.getElementById("overallText").textContent = `${done} / ${total} việc`;
+        document.getElementById("overallBar").style.width = total ? `${(done / total) * 100}%` : "0%";
+
+        document.querySelectorAll(".cp-card").forEach((card) => {
+          const cbs = card.querySelectorAll('.checklist input[type="checkbox"]');
+          const d = Array.from(cbs).filter((x) => x.checked).length;
+          const badge = document.getElementById("status-" + card.id);
+          badge.textContent = `${d}/${cbs.length}`;
+          badge.classList.toggle("done", d === cbs.length && cbs.length > 0);
+        });
+      };
+
+      checkboxes.forEach((cb) => {
+        cb.checked = Boolean(state.checks[cb.id]);
+        cb.addEventListener("change", () => {
+          state.checks[cb.id] = cb.checked;
+          save();
+          updateProgress();
+        });
+      });
+      updateProgress();
+
+      // Filter tabs
+      document.querySelectorAll("#filterTabs .tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#filterTabs .tab").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const f = btn.dataset.filter;
+          document.querySelectorAll(".cp-card").forEach((card) => {
+            card.classList.toggle("hidden", f !== "all" && card.dataset.owner !== f);
+          });
+        });
+      });
+
+      // Timeline jump
+      document.querySelectorAll(".tl-item").forEach((item) => {
+        item.addEventListener("click", () => {
+          document.querySelector('#filterTabs .tab[data-filter="all"]').click();
+          const target = document.getElementById(item.dataset.target);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      // Copy command buttons
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const box = btn.parentElement;
+          const text = box.innerText.replace(/^Copy\s*|^Đã copy\s*/i, "").trim();
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = "Đã copy";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+          } catch {
+            btn.textContent = "Lỗi copy";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+          }
+        });
+      });
+
+      // Reset checks
+      document.getElementById("resetChecks").addEventListener("click", () => {
+        state.checks = {};
+        checkboxes.forEach((cb) => { cb.checked = false; });
+        save();
+        updateProgress();
+      });
+    })();
+  </script>
+</body>
+</html>
